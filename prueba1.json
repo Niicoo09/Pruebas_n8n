@@ -1,0 +1,102 @@
+{
+    "name": "Evolution API - Autoresponder Corregido",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "whatsapp-webhook",
+                "options": {}
+            },
+            "id": "1",
+            "name": "Webhook Entrante",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                200,
+                300
+            ],
+            "webhookId": "whatsapp-webhook"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "boolean": [
+                        {
+                            "value1": "={{ $json.body.data.key.fromMe }}",
+                            "value2": false
+                        }
+                    ],
+                    "string": [
+                        {
+                            "value1": "={{ $json.body.event }}",
+                            "operation": "equal",
+                            "value2": "messages.upsert"
+                        }
+                    ]
+                }
+            },
+            "id": "2",
+            "name": "Solo Mensajes Recibidos",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                420,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://TU_DOMINIO_EVOLUTION.com/message/sendText/TU_INSTANCIA",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n  \"number\": \"{{ $json.body.data.key.remoteJid }}\",\n  \"options\": {\n    \"delay\": 1200,\n    \"presence\": \"composing\"\n  },\n  \"textMessage\": {\n    \"text\": \"¡Hola! Mensaje recibido y procesado correctamente.\"\n  }\n}",
+                "options": {}
+            },
+            "id": "3",
+            "name": "Enviar Respuesta (HTTP)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.1,
+            "position": [
+                680,
+                280
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ID_DE_TU_CREDENCIAL_HEADER",
+                    "name": "API Key Evolution"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Webhook Entrante": {
+            "main": [
+                [
+                    {
+                        "node": "Solo Mensajes Recibidos",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Solo Mensajes Recibidos": {
+            "main": [
+                [
+                    {
+                        "node": "Enviar Respuesta (HTTP)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1"
+    }
+}
